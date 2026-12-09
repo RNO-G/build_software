@@ -22,11 +22,11 @@ DESTDIR="/cvmfs/rnog.opensciencegrid.org/software/${VERSION}/${OS}"
 # mkdir -p $DESTDIR
 
 # a scratch directory where spack can put intermediate build files
-SCRATCH_DIR="/tmp/rnog_scratch/${VERSION}/${OS}"
+SCRATCH_DIR="/home/rnog/rnog_scratch/${VERSION}/${OS}"
 mkdir -p $SCRATCH_DIR
 
 # the temporary spot where we are going to build and actually write files
-BUILD_DIR="/tmp/rnog_build/software/${VERSION}/${OS}"
+BUILD_DIR="/home/rnog/rnog_build/software/${VERSION}/${OS}"
 mkdir -p $BUILD_DIR
 
 BUILD_SCRIPT="./builders/${VERSION}/build.sh"

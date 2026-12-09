@@ -18,7 +18,7 @@ EPHEM_VERSION="4.2.1"
 # antenna models to download now, since NuRadioReco can't download them later on read-only cvmfs.
 # the first three are what the RNO-G detector files use (vpol, hpol, lpda), hpol_v4 is the newer hpol,
 # and the plain InfFirn lpda is what the RNO-G cosmic ray array file uses. Add more here if people need them
-ANTENNAS="RNOG_vpol_4inch_center_n1.73 RNOG_quadslot_v3_air_rescaled_to_n1.74 createLPDA_100MHz_InfFirn_n1.4 RNOG_hpol_v4_8inch_center_n1.74 createLPDA_100MHz_InfFirn"
+ANTENNAS="RNOG_vpol_4inch_center_n1.73 RNOG_quadslot_v3_air_rescaled_to_n1.74 createLPDA_100MHz_InfFirn_n1.4 RNOG_hpol_v4_8inch_center_n1.74 createLPDA_100MHz_InfFirn RNOG_vpol_v3_5inch_center_n1.74"
 # PROPOSAL tables (for secondaries from muons and taus). These are the only four configs NuRadioMC has
 # pre-made tables for. Greenland is the RNO-G one, the others are small enough (8-34 MB each) to just grab too
 PROPOSAL_CONFIGS="Greenland InfIce SouthPole MooresBay"

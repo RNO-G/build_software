@@ -4,7 +4,7 @@
 # On the real thing (anywhere with cvmfs, e.g. OSC):
 #   bash test/check.sh /cvmfs/rnog.opensciencegrid.org/software/unstable/el9/setup.sh
 #
-# On a build that's still sitting in /tmp, use test_build.sh instead:
+# On a build that's still sitting in /home/rnog/rnog_build, use test_build.sh instead:
 #   bash test/test_build.sh unstable el9
 
 if [ $# -ne 1 ]; then

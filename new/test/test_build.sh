@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
-# Runs check.sh on a build that's still sitting in /tmp, before you deploy it.
-# Same trick as build_version.sh: the /tmp build gets mounted at its cvmfs path inside the container.
+# Runs check.sh on a build that's still sitting in /home/rnog/rnog_build, before you deploy it.
+# Same trick as build_version.sh: the build gets mounted at its cvmfs path inside the container.
 # Run it from the same place as build_version.sh (where the .sif files are).
 #
 # Once it's on cvmfs you don't need this, just run check.sh directly (e.g. at OSC):
@@ -16,7 +16,7 @@ fi
 VERSION="$1"
 OS="$2"
 IMAGE="./${OS}.sif"
-BUILD_DIR="/tmp/rnog_build/software/${VERSION}/${OS}"
+BUILD_DIR="/home/rnog/rnog_build/software/${VERSION}/${OS}"
 DESTDIR="/cvmfs/rnog.opensciencegrid.org/software/${VERSION}/${OS}"
 
 apptainer exec -c \

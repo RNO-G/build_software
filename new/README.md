@@ -6,7 +6,7 @@ Spack-based builder for the RNOG cvmfs
 bash build_version.sh trunk el9
 ```
 
-That would build the trunk version for el9, into `/tmp`. To check it before deploying:
+That would build the trunk version for el9, into `/home/rnog/rnog_build`. To check it before deploying:
 ```
 bash test/test_build.sh trunk el9
 ```
@@ -47,7 +47,7 @@ The solution to tricky problems 1 and 2 is to build the software
 inside a container.
 The container can be chosen to be the operating system
 desired, and using the container, we can write files
-to `/tmp`, but bind `/tmp` to the desired path *within* the container. And then move the files at the end. So that's the idea.
+to some scratch spot on the host, but bind that spot to the desired path *within* the container. And then move the files at the end. So that's the idea.
 
 The third tricky thing is that every computer is different. 
 So that even if you know the user is using EL8-derived operating system, you don't know precisely what version of EL8 they have.
@@ -98,20 +98,23 @@ apptainer exec -c \
     "$BUILD_SCRIPT" "$GIT_REPO_DIR" "$VERSION" "$OS" "$DESTDIR" "$NPROC" "${EXTRA_ARGS[@]}"
 ```
 
-`BUILD_DIR` is `/tmp/rnog_build/software/<version>/<os>` on the host.
+`BUILD_DIR` is `/home/rnog/rnog_build/software/<version>/<os>` on the host.
 `DESTDIR` is the real `/cvmfs/...` path. Inside the container, anything
-written to `$DESTDIR` actually lands in `/tmp/rnog_build/...` on the outside.
+written to `$DESTDIR` actually lands in `/home/rnog/rnog_build/...` on the outside.
 The build is none the wiser — as far as it's concerned it's installing
 straight into its final home, hardcoded paths and all — but nothing has
 touched the real CVMFS repo yet. Once the build finishes, what you actually
 have is a complete, ready-to-go copy of the install tree sitting in
-`/tmp/rnog_build`, waiting to be moved into place.
+`/home/rnog/rnog_build`, waiting to be moved into place.
+
+(It used to be in `/tmp`, but this machine deletes anything in `/tmp` that hasn't been
+touched in 10 days, which ate a finished build. So now it lives in `/home/rnog`.)
 
 ### The `build.sh` script
 
 Once you're in `build.sh` (the per-version builder, e.g.
 `builders/trunk/build.sh`), a few subdirectories get created under `$DESTDIR`
-(which, remember, is really `/tmp/rnog_build/...` while building):
+(which, remember, is really `/home/rnog/rnog_build/...` while building):
 
 - **`source/`** — checked-out source for the RNOG-specific packages
   (librnog, mattak, libRootFftwWrapper, healpix)
@@ -176,7 +179,7 @@ That `--with-view "$MISC_DIR"` is the connection back to `misc_build/` — the y
 `test/check.sh` sources a `setup.sh` and runs a handful of quick checks
 (ROOT and the python packages import, mattak is there, no missing libraries,
 and for el9 the GLIBC thing further down). Before deploying, run it on the build
-that's still sitting in `/tmp`:
+that's still sitting in `/home/rnog/rnog_build`:
 ```
 bash test/test_build.sh unstable el9
 ```
@@ -192,7 +195,7 @@ If something fails, it prints the command it ran, so run that by hand to see wha
 ### deploy.sh
 
 Once the build finishes, you've got a finished file tree sitting in
-`/tmp/rnog_build/software/<version>/<os>`. It is *not* live yet — nobody
+`/home/rnog/rnog_build/software/<version>/<os>`. It is *not* live yet — nobody
 pointed at `/cvmfs/rnog.opensciencegrid.org` can see it.
 
 To push it out, run `deploy.sh` on the stratum zero machine:
@@ -213,7 +216,7 @@ cvmfs_server transaction rnog.opensciencegrid.org
 
 This makes `/cvmfs/rnog.opensciencegrid.org` briefly writable. Copy (you want something like 
 `rsync -a`, which grabs all the hidden files--- see below) the built tree from
-`/tmp/rnog_build/software/<version>/<os>` into the matching path under
+`/home/rnog/rnog_build/software/<version>/<os>` into the matching path under
 `/cvmfs/rnog.opensciencegrid.org/software/<version>/<os>`. Then:
 
 ```
@@ -238,7 +241,7 @@ to their branches), and not wait hours for the whole spack stack again. So:
 bash build_version.sh unstable el9 --rnog-only
 bash deploy.sh unstable el9 --rnog-only
 ```
-This only works if there's already a full build sitting in `/tmp`.
+This only works if there's already a full build sitting in `/home/rnog/rnog_build`.
 librno-g and mattak get compiled against that build's spack stack,
 so `deploy.sh --rnog-only` checks that it's the same stack that's already in cvmfs
 (by comparing the `spack.lock` files), and refuses to deploy if not.

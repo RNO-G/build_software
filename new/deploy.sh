@@ -1,10 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
-# Copy a finished build from /tmp into cvmfs and publish it.
+# Copy a finished build from /home/rnog/rnog_build into cvmfs and publish it.
 # Has to be run on the stratum zero machine.
 #
-#   deploy.sh <version> <os>              cvmfs becomes an exact copy of the /tmp build
+#   deploy.sh <version> <os>              cvmfs becomes an exact copy of the build in /home/rnog/rnog_build
 #   deploy.sh <version> <os> --rnog-only  only copy over librno-g, mattak, and NuRadioMC
 #                                         (after a build_version.sh <version> <os> --rnog-only)
 #
@@ -23,7 +23,7 @@ fi
 
 CVMFS_REPO="rnog.opensciencegrid.org"
 # these need to match build_version.sh
-BUILD_DIR="/tmp/rnog_build/software/${VERSION}/${OS}"
+BUILD_DIR="/home/rnog/rnog_build/software/${VERSION}/${OS}"
 DESTDIR="/cvmfs/${CVMFS_REPO}/software/${VERSION}/${OS}"
 
 if [ ! -d "$BUILD_DIR/misc_build" ]; then
@@ -32,7 +32,7 @@ if [ ! -d "$BUILD_DIR/misc_build" ]; then
 fi
 
 if $RNOG_ONLY; then
-    # the RNO-G packages got built against the spack stack in /tmp,
+    # the RNO-G packages got built against the spack stack in /home/rnog/rnog_build,
     # so make sure that's the same stack that's already in cvmfs.
     # spack.lock is spack's record of exactly what it built, so just compare those.
     lock_sums() { (cd "$1" && find .spack_internals -path '*/environments/*/spack.lock' | sort | xargs -r md5sum); }
