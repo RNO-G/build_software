@@ -3,7 +3,8 @@
 
 # Set script parameters
 PACKAGE_NAME="libRootFftwWrapper"
-DOWNLOAD_LINK="https://github.com/nichol77/libRootFftwWrapper/archive/master.tar.gz"
+REPO_URL="https://github.com/nichol77/libRootFftwWrapper.git"
+BRANCH="master"
 PACKAGE_DIR_NAME="libRootFftwWrapper"
 
 
@@ -107,32 +108,29 @@ if [ ! -d "$ROOT_BUILD_DIR" ]; then
 fi
 
 
-# Download and unzip the package
+# Clone the package (shallow, keeps .git so the commit hash is recorded)
 cd "$SOURCE_DIR"
 if [ $SKIP_DOWNLOAD = false ]; then
-	echo "Downloading $PACKAGE_NAME to $SOURCE_DIR"
-	wget "$DOWNLOAD_LINK" -O "$PACKAGE_DIR_NAME.tar.gz" || exit 11
-	echo "Extracting $PACKAGE_NAME"
-	mkdir "$PACKAGE_DIR_NAME"
-	tar -xzf "$PACKAGE_DIR_NAME.tar.gz" -C "$PACKAGE_DIR_NAME" --strip-components=1 || exit 12
-	rm "$PACKAGE_DIR_NAME.tar.gz"
+	echo "Cloning $PACKAGE_NAME to $SOURCE_DIR"
+	GIT_TERMINAL_PROMPT=0 git clone --depth 1 --branch "$BRANCH" "$REPO_URL" "$PACKAGE_DIR_NAME" || exit 11
 fi
 
 # Set required environment variables
 if [ $SKIP_BUILD = false ]; then
-	export ARA_UTIL_INSTALL_DIR="${DEPS_BUILD_DIR%/}"
-	export ARA_DEPS_INSTALL_DIR="${DEPS_BUILD_DIR%/}"
-	export LD_LIBRARY_PATH="$ARA_DEPS_INSTALL_DIR/lib:$LD_LIBRARY_PATH"
-	export DYLD_LIBRARY_PATH="$ARA_DEPS_INSTALL_DIR/lib:$DYLD_LIBRARY_PATH"
+	# libRootFftwWrapper's cmake looks at RNO_G_INSTALL_DIR to decide where to install
+	export RNO_G_INSTALL_DIR="${DEPS_BUILD_DIR%/}"
+	export RNOG_DEPS_INSTALL_DIR="${DEPS_BUILD_DIR%/}"
+	export LD_LIBRARY_PATH="$RNOG_DEPS_INSTALL_DIR/lib:$LD_LIBRARY_PATH"
+	export DYLD_LIBRARY_PATH="$RNOG_DEPS_INSTALL_DIR/lib:$DYLD_LIBRARY_PATH"
 	ORIG_DIR="$(pwd)"
 	cd "${ROOT_BUILD_DIR%/}"
 	. bin/thisroot.sh || exit 21
 	cd "$ORIG_DIR"
-	export PATH="$ARA_DEPS_INSTALL_DIR/bin:$PATH" # export *after* thisroot.sh
-	export SQLITE_ROOT="$ARA_DEPS_INSTALL_DIR"
-	export GSL_ROOT="$ARA_DEPS_INSTALL_DIR"
-	export FFTWSYS="$ARA_DEPS_INSTALL_DIR"
-	export CMAKE_PREFIX_PATH="$ARA_DEPS_INSTALL_DIR"
+	export PATH="$RNOG_DEPS_INSTALL_DIR/bin:$PATH" # export *after* thisroot.sh
+	export SQLITE_ROOT="$RNOG_DEPS_INSTALL_DIR"
+	export GSL_ROOT="$RNOG_DEPS_INSTALL_DIR"
+	export FFTWSYS="$RNOG_DEPS_INSTALL_DIR"
+	export CMAKE_PREFIX_PATH="$RNOG_DEPS_INSTALL_DIR"
 fi
 # Run package installation
 if [ $SKIP_BUILD = false ]; then
