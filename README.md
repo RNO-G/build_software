@@ -1,4 +1,4 @@
-# cvmfs_spack
+# cvmfs_builder
 Spack-based builder for the RNOG cvmfs
 
 ## Quickstart
